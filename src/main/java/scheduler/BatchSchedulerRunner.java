@@ -9,24 +9,48 @@ import java.io.PrintWriter;
 import java.util.Arrays;
 import java.util.Comparator;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 import com.google.ortools.Loader;
 
 /**
- * Runs greedy + CP-SAT on every sub-folder of a datasets root and writes results.csv.
- *
- * Expected layout:
- *   datasets/
- *     d1/   timeslot.csv classrooms.csv courses.csv students.csv instructors.csv enrollments.csv
- *     d2/   ...
+ * Runs greedy + CP-SAT on every sub-folder of a datasets root.
+ * Writes results.csv (original format, used for resume) and comparison.csv (8 variables).
  *
  * Usage: java scheduler.BatchSchedulerRunner [datasetsRoot] [timeLimitSec] [includeStudents] [resume]
  */
 public class BatchSchedulerRunner {
 
     private static final String OUTPUT_FILE = "results.csv";
+    private static final String COMPARE_FILE = "comparison.csv";
+
+    // Order matters: first 4 are where CP-SAT should win, last 4 are "doesn't matter / greedy wins"
+    private static final String[] VARS = {
+        "1_exams_scheduled",
+        "2_enrollments_unscheduled",
+        "3_timeslots_used",
+        "4_proven_status",
+        "5_runtime_ms",
+        "6_hard_violations",
+        "7_peak_rooms_in_slot",
+        "8_wasted_seat_pct"
+    };
+
+    /** Everything we measure for one method on one dataset. */
+    static class M {
+        int scheduled;
+        long enrollUnscheduled;
+        int slotsUsed;
+        boolean complete;
+        boolean proven;          // OPTIMAL or INFEASIBLE
+        double runtimeMs;
+        int violations;
+        int peakRooms;
+        double wastedPct;
+    }
 
     public static void main(String[] args) throws IOException {
         String root = args.length > 0 ? args[0] : "datasets";
@@ -41,58 +65,55 @@ public class BatchSchedulerRunner {
             System.err.println("No dataset folders found in root directory: " + rootDir.getAbsolutePath());
             return;
         }
-
-        // Natural sort so d2 comes before d10
         Arrays.sort(dirs, Comparator.comparing(File::getName, BatchSchedulerRunner::naturalCompare));
 
         System.out.println("Root directory: " + rootDir.getAbsolutePath());
         System.out.println("Discovered " + dirs.length + " dataset folders:");
-        for (int i = 0; i < dirs.length; i++) {
-            System.out.println("  [" + (i + 1) + "] " + dirs[i].getName());
-        }
+        for (int i = 0; i < dirs.length; i++) System.out.println("  [" + (i + 1) + "] " + dirs[i].getName());
         System.out.flush();
 
         Set<String> completedDatasets = new HashSet<>();
         File outFile = new File(OUTPUT_FILE);
+        File cmpFile = new File(COMPARE_FILE);
         boolean append = false;
 
         if (resume && outFile.exists() && outFile.length() > 0) {
             completedDatasets = loadCompletedDatasets(outFile);
             append = true;
-            System.out.println("Resuming from " + OUTPUT_FILE + " (" + completedDatasets.size() + " datasets already recorded).");
-            System.out.flush();
+            System.out.println("Resuming (" + completedDatasets.size() + " datasets already recorded).");
         }
+        boolean cmpAppend = append && cmpFile.exists() && cmpFile.length() > 0;
 
         System.out.println("\nLoading Google OR-Tools native libraries...");
-        System.out.flush();
         Loader.loadNativeLibraries();
 
-        // Warm up the JIT on the first available dataset
+        // JIT warmup
         File warmupTarget = dirs[0];
         for (File d : dirs) {
-            if (!completedDatasets.contains(d.getName())) {
-                warmupTarget = d;
-                break;
-            }
+            if (!completedDatasets.contains(d.getName())) { warmupTarget = d; break; }
         }
         System.out.println("Running JIT warmup on " + warmupTarget.getName() + "...");
-        System.out.flush();
         try {
             CSVDataLoader.ScheduleData warm = new CSVDataLoader(warmupTarget.getPath()).loadAllDatasets();
             GreedyScheduler.solve(warm, ConflictGroups.build(warm, includeStudents), "warmup");
         } catch (Exception e) {
-            System.err.println("Warning: JIT warmup failed on " + warmupTarget.getName() + ": " + e.getMessage());
-            e.printStackTrace();
+            System.err.println("Warning: JIT warmup failed: " + e.getMessage());
         }
 
-        int succeeded = 0;
-        int failed = 0;
-        int skipped = 0;
+        // tally[var] = {cpWins, greedyWins, ties}
+        Map<String, int[]> tally = new LinkedHashMap<>();
+        for (String v : VARS) tally.put(v, new int[3]);
 
-        try (PrintWriter out = new PrintWriter(new FileWriter(outFile, append))) {
-            if (!append) {
-                out.println(ScheduleResult.csvHeader());
-                out.flush();
+        int succeeded = 0, failed = 0, skipped = 0;
+
+        try (PrintWriter out = new PrintWriter(new FileWriter(outFile, append));
+             PrintWriter cmp = new PrintWriter(new FileWriter(cmpFile, cmpAppend))) {
+
+            if (!append) { out.println(ScheduleResult.csvHeader()); out.flush(); }
+            if (!cmpAppend) {
+                cmp.println("dataset,method,status,exams_scheduled,enrollments_unscheduled,timeslots_used,"
+                        + "proven_status,runtime_ms,hard_violations,peak_rooms_in_slot,wasted_seat_pct");
+                cmp.flush();
             }
 
             for (int i = 0; i < dirs.length; i++) {
@@ -100,7 +121,7 @@ public class BatchSchedulerRunner {
                 String name = dir.getName();
 
                 if (resume && completedDatasets.contains(name)) {
-                    System.out.println("\nSkipping [" + name + "] (" + (i + 1) + "/" + dirs.length + ") — already in " + OUTPUT_FILE);
+                    System.out.println("\nSkipping [" + name + "] — already in " + OUTPUT_FILE);
                     skipped++;
                     continue;
                 }
@@ -108,77 +129,158 @@ public class BatchSchedulerRunner {
                 System.out.println("\n----------------------------------------");
                 System.out.println("Processing dataset [" + name + "] (" + (i + 1) + " of " + dirs.length + ")");
                 System.out.println("----------------------------------------");
-                System.out.flush();
 
                 try {
-                    System.out.println("-> Loading CSV datasets for " + name + "...");
-                    System.out.flush();
                     CSVDataLoader.ScheduleData data = new CSVDataLoader(dir.getPath()).loadAllDatasets();
-
-                    System.out.println("-> Building conflict groups (includeStudents = " + includeStudents + ")...");
-                    System.out.flush();
                     List<int[]> groups = ConflictGroups.build(data, includeStudents);
 
                     System.out.println("-> Running Greedy Scheduler...");
-                    System.out.flush();
                     ScheduleResult greedy = GreedyScheduler.solve(data, groups, name);
 
-                    System.out.println("-> Running CP-SAT Solver (Time limit: " + timeLimit + "s, Workers: " + workers + ")...");
-                    System.out.flush();
-                    ScheduleResult cp = ScehdulingSolver.solve(data, groups, name, timeLimit, workers, greedy);
+                    System.out.println("-> Running CP-SAT (limit " + timeLimit + "s, workers " + workers + ")...");
+                    ScheduleResult cp = SchedulingSolver.solve(data, groups, name, timeLimit, workers, greedy);
 
                     greedy.computeExtras(data, groups);
                     cp.computeExtras(data, groups);
 
-                    System.out.println(greedy);
-                    System.out.println(cp);
-                    System.out.println("  -> " + verdict(greedy, cp));
-                    System.out.flush();
+                    M g = measure(data, groups, greedy);
+                    M c = measure(data, groups, cp);
+
+                    printComparison(name, g, c, tally);
 
                     out.println(greedy.toCsvRow());
                     out.println(cp.toCsvRow());
                     out.flush();
+                    cmp.println(cmpRow(name, "GREEDY", greedy.status, g));
+                    cmp.println(cmpRow(name, "CP-SAT", cp.status, c));
+                    cmp.flush();
                     succeeded++;
                 } catch (Exception | AssertionError ex) {
                     failed++;
-                    System.err.println("ERROR processing dataset [" + name + "]: " + ex.getClass().getSimpleName() + " - " + ex.getMessage());
+                    System.err.println("ERROR processing dataset [" + name + "]: "
+                            + ex.getClass().getSimpleName() + " - " + ex.getMessage());
                     ex.printStackTrace();
-                    System.err.flush();
                 }
             }
         }
 
         System.out.println("\n========================================");
         System.out.println("Batch finished! Succeeded: " + succeeded + ", Failed: " + failed + ", Skipped: " + skipped);
-        System.out.println("Results written to: " + outFile.getAbsolutePath());
+        System.out.println("\nTally across datasets run this session (CP-SAT wins / greedy wins / ties):");
+        for (Map.Entry<String, int[]> en : tally.entrySet()) {
+            int[] t = en.getValue();
+            System.out.printf("  %-28s %3d / %3d / %3d%n", en.getKey(), t[0], t[1], t[2]);
+        }
+        System.out.println("Results: " + outFile.getAbsolutePath());
+        System.out.println("Comparison: " + cmpFile.getAbsolutePath());
         System.out.println("========================================");
+    }
+
+    // ------------------------------------------------------------------
+    // Measuring the 8 variables
+    // ------------------------------------------------------------------
+    private static M measure(CSVDataLoader.ScheduleData d, List<int[]> groups, ScheduleResult r) {
+        int E = d.exams.length, T = d.timeslots.length, R = d.rooms.length;
+        M m = new M();
+        int[] roomsInSlot = new int[Math.max(T, 1)];
+        Set<Long> roomSlotTaken = new HashSet<>();
+        long capSum = 0, usedSeats = 0;
+
+        for (int e = 0; e < E; e++) {
+            int t = r.slotOf[e], rm = r.roomOf[e];
+            if (t < 0 || rm < 0) {
+                m.enrollUnscheduled += d.examStudents[e];
+                continue;
+            }
+            m.scheduled++;
+            m.slotsUsed = Math.max(m.slotsUsed, t + 1);
+            roomsInSlot[t]++;
+            capSum += d.roomCapacities[rm];
+            usedSeats += d.examStudents[e];
+            if (d.roomCapacities[rm] < d.examStudents[e]) m.violations++;            // capacity
+            if (!roomSlotTaken.add((long) t * R + rm)) m.violations++;               // room double-booked
+        }
+        for (int[] g : groups) {                                                      // student/instructor clash
+            Set<Integer> seen = new HashSet<>();
+            for (int e : g) {
+                int t = r.slotOf[e];
+                if (t >= 0 && !seen.add(t)) m.violations++;
+            }
+        }
+        for (int c : roomsInSlot) m.peakRooms = Math.max(m.peakRooms, c);
+        m.wastedPct = capSum == 0 ? 0 : 100.0 * (capSum - usedSeats) / capSum;
+        m.complete = m.scheduled == E;
+        m.proven = "OPTIMAL".equals(r.status) || "INFEASIBLE".equals(r.status);
+        m.runtimeMs = r.runtimeMs;
+        return m;
+    }
+
+    // ------------------------------------------------------------------
+    // Comparison + output
+    // ------------------------------------------------------------------
+    /** Returns "CP", "GREEDY" or "TIE". lowerBetter flips direction. */
+    private static String winner(double g, double c, boolean lowerBetter) {
+        if (Math.abs(g - c) < 1e-9) return "TIE";
+        boolean cpBetter = lowerBetter ? c < g : c > g;
+        return cpBetter ? "CP" : "GREEDY";
+    }
+
+    private static void printComparison(String name, M g, M c, Map<String, int[]> tally) {
+        String[] w = new String[8];
+        w[0] = winner(g.scheduled, c.scheduled, false);
+        w[1] = winner(g.enrollUnscheduled, c.enrollUnscheduled, true);
+        // slots only meaningful if both complete; otherwise a partial schedule "uses" fewer slots unfairly
+        w[2] = (g.complete && c.complete) ? winner(g.slotsUsed, c.slotsUsed, true) : "N/A";
+        w[3] = winner(g.proven ? 1 : 0, c.proven ? 1 : 0, false);
+        w[4] = winner(g.runtimeMs, c.runtimeMs, true);
+        w[5] = winner(g.violations, c.violations, true);
+        w[6] = winner(g.peakRooms, c.peakRooms, true);
+        w[7] = winner(g.wastedPct, c.wastedPct, true);
+
+        String[] gv = {
+            "" + g.scheduled, "" + g.enrollUnscheduled, g.complete ? "" + g.slotsUsed : "-",
+            g.proven ? "yes" : "no", String.format("%.1f", g.runtimeMs), "" + g.violations,
+            "" + g.peakRooms, String.format("%.1f", g.wastedPct) };
+        String[] cv = {
+            "" + c.scheduled, "" + c.enrollUnscheduled, c.complete ? "" + c.slotsUsed : "-",
+            c.proven ? "yes" : "no", String.format("%.1f", c.runtimeMs), "" + c.violations,
+            "" + c.peakRooms, String.format("%.1f", c.wastedPct) };
+
+        System.out.println("\n  Comparison for [" + name + "]");
+        System.out.printf("  %-28s %12s %12s   %s%n", "variable", "greedy", "cp-sat", "winner");
+        for (int i = 0; i < VARS.length; i++) {
+            System.out.printf("  %-28s %12s %12s   %s%n", VARS[i], gv[i], cv[i], w[i]);
+            int[] t = tally.get(VARS[i]);
+            if (w[i].equals("CP")) t[0]++;
+            else if (w[i].equals("GREEDY")) t[1]++;
+            else if (w[i].equals("TIE")) t[2]++;
+        }
         System.out.flush();
     }
 
-    /**
-     * Reads existing results.csv to find dataset names already written.
-     * Assumes the dataset name is the first comma-separated column in each row.
-     */
+    private static String cmpRow(String name, String method, String status, M m) {
+        return String.join(",", name, method, status,
+                "" + m.scheduled, "" + m.enrollUnscheduled, m.complete ? "" + m.slotsUsed : "",
+                "" + m.proven, String.format("%.1f", m.runtimeMs), "" + m.violations,
+                "" + m.peakRooms, String.format("%.2f", m.wastedPct));
+    }
+
+    // ------------------------------------------------------------------
+    // Helpers (unchanged)
+    // ------------------------------------------------------------------
     private static Set<String> loadCompletedDatasets(File csvFile) {
         Set<String> done = new HashSet<>();
         try (BufferedReader br = new BufferedReader(new FileReader(csvFile))) {
             String line;
             boolean isHeader = true;
             while ((line = br.readLine()) != null) {
-                if (isHeader) {
-                    isHeader = false;
-                    continue;
-                }
-                if (line.trim().isEmpty()) {
-                    continue;
-                }
+                if (isHeader) { isHeader = false; continue; }
+                if (line.trim().isEmpty()) continue;
                 String[] parts = line.split(",", 2);
-                if (parts.length > 0 && !parts[0].trim().isEmpty()) {
-                    done.add(parts[0].trim());
-                }
+                if (parts.length > 0 && !parts[0].trim().isEmpty()) done.add(parts[0].trim());
             }
         } catch (IOException e) {
-            System.err.println("Warning: Could not read existing " + csvFile.getName() + " for resume: " + e.getMessage());
+            System.err.println("Warning: Could not read existing " + csvFile.getName() + ": " + e.getMessage());
         }
         return done;
     }
@@ -186,41 +288,18 @@ public class BatchSchedulerRunner {
     private static int naturalCompare(String a, String b) {
         int i = 0, j = 0;
         while (i < a.length() && j < b.length()) {
-            char ca = a.charAt(i);
-            char cb = b.charAt(j);
+            char ca = a.charAt(i), cb = b.charAt(j);
             if (Character.isDigit(ca) && Character.isDigit(cb)) {
-                int startA = i;
-                int startB = j;
+                int sa = i, sb = j;
                 while (i < a.length() && Character.isDigit(a.charAt(i))) i++;
                 while (j < b.length() && Character.isDigit(b.charAt(j))) j++;
-                long numA = Long.parseLong(a.substring(startA, i));
-                long numB = Long.parseLong(b.substring(startB, j));
-                if (numA != numB) {
-                    return Long.compare(numA, numB);
-                }
+                long na = Long.parseLong(a.substring(sa, i)), nb = Long.parseLong(b.substring(sb, j));
+                if (na != nb) return Long.compare(na, nb);
             } else {
-                if (ca != cb) {
-                    return Character.compare(ca, cb);
-                }
-                i++;
-                j++;
+                if (ca != cb) return Character.compare(ca, cb);
+                i++; j++;
             }
         }
         return Integer.compare(a.length(), b.length());
-    }
-
-    /** One-line summary of who did better on the main quality measures. */
-    private static String verdict(ScheduleResult greedy, ScheduleResult cp) {
-        if (cp.scheduled > greedy.scheduled) {
-            return "CP-SAT placed " + (cp.scheduled - greedy.scheduled) + " more exams than greedy";
-        }
-        if (cp.scheduled < greedy.scheduled) {
-            return "greedy placed more exams (CP-SAT status: " + cp.status + ")";
-        }
-        int diff = greedy.timeslotsUsed - cp.timeslotsUsed;
-        String proof = "OPTIMAL".equals(cp.status) ? ", proven optimal" : "";
-        if (diff > 0) return "CP-SAT used " + diff + " fewer timeslots" + proof;
-        if (diff < 0) return "greedy used " + (-diff) + " fewer timeslots (CP-SAT status: " + cp.status + ")";
-        return "tie on timeslots" + proof;
     }
 }

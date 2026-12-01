@@ -1,0 +1,501 @@
+student_id,major
+STU_0001,Economics
+STU_0002,Nursing
+STU_0003,Psychology
+STU_0004,Computer Science
+STU_0005,Chemistry
+STU_0006,English
+STU_0007,Arts
+STU_0008,Arts
+STU_0009,Arts
+STU_0010,Chemistry
+STU_0011,Biology
+STU_0012,History
+STU_0013,English
+STU_0014,Political Science
+STU_0015,Economics
+STU_0016,Computer Science
+STU_0017,Psychology
+STU_0018,Political Science
+STU_0019,Biology
+STU_0020,Computer Science
+STU_0021,Arts
+STU_0022,Chemistry
+STU_0023,Nursing
+STU_0024,Political Science
+STU_0025,Economics
+STU_0026,Computer Science
+STU_0027,Biology
+STU_0028,Nursing
+STU_0029,History
+STU_0030,Mathematics
+STU_0031,English
+STU_0032,History
+STU_0033,Biology
+STU_0034,Psychology
+STU_0035,Arts
+STU_0036,Psychology
+STU_0037,Mathematics
+STU_0038,Business
+STU_0039,Computer Science
+STU_0040,History
+STU_0041,Political Science
+STU_0042,History
+STU_0043,Chemistry
+STU_0044,Political Science
+STU_0045,Biology
+STU_0046,English
+STU_0047,Biology
+STU_0048,Psychology
+STU_0049,English
+STU_0050,Political Science
+STU_0051,English
+STU_0052,Economics
+STU_0053,Biology
+STU_0054,Nursing
+STU_0055,Chemistry
+STU_0056,Economics
+STU_0057,Business
+STU_0058,Psychology
+STU_0059,Mathematics
+STU_0060,Biology
+STU_0061,Nursing
+STU_0062,Chemistry
+STU_0063,Nursing
+STU_0064,Nursing
+STU_0065,Computer Science
+STU_0066,Mathematics
+STU_0067,Economics
+STU_0068,Nursing
+STU_0069,English
+STU_0070,Mathematics
+STU_0071,Chemistry
+STU_0072,Chemistry
+STU_0073,Economics
+STU_0074,Economics
+STU_0075,Mathematics
+STU_0076,Economics
+STU_0077,Arts
+STU_0078,History
+STU_0079,Nursing
+STU_0080,Economics
+STU_0081,English
+STU_0082,Psychology
+STU_0083,Nursing
+STU_0084,Chemistry
+STU_0085,Mathematics
+STU_0086,Computer Science
+STU_0087,Biology
+STU_0088,Nursing
+STU_0089,Business
+STU_0090,Biology
+STU_0091,Political Science
+STU_0092,Economics
+STU_0093,Mathematics
+STU_0094,Political Science
+STU_0095,Business
+STU_0096,Chemistry
+STU_0097,Nursing
+STU_0098,Computer Science
+STU_0099,Business
+STU_0100,Economics
+STU_0101,Psychology
+STU_0102,Chemistry
+STU_0103,Chemistry
+STU_0104,Economics
+STU_0105,Political Science
+STU_0106,Chemistry
+STU_0107,Biology
+STU_0108,Biology
+STU_0109,English
+STU_0110,English
+STU_0111,Arts
+STU_0112,Mathematics
+STU_0113,Biology
+STU_0114,History
+STU_0115,Biology
+STU_0116,Chemistry
+STU_0117,Computer Science
+STU_0118,Chemistry
+STU_0119,Biology
+STU_0120,Computer Science
+STU_0121,Psychology
+STU_0122,Chemistry
+STU_0123,Chemistry
+STU_0124,Business
+STU_0125,Arts
+STU_0126,Business
+STU_0127,Economics
+STU_0128,English
+STU_0129,English
+STU_0130,Psychology
+STU_0131,Chemistry
+STU_0132,Computer Science
+STU_0133,Arts
+STU_0134,Business
+STU_0135,Computer Science
+STU_0136,Biology
+STU_0137,Arts
+STU_0138,Biology
+STU_0139,English
+STU_0140,Computer Science
+STU_0141,English
+STU_0142,History
+STU_0143,Business
+STU_0144,Arts
+STU_0145,Arts
+STU_0146,Business
+STU_0147,History
+STU_0148,Psychology
+STU_0149,Political Science
+STU_0150,Computer Science
+STU_0151,Psychology
+STU_0152,Nursing
+STU_0153,Psychology
+STU_0154,English
+STU_0155,Nursing
+STU_0156,Economics
+STU_0157,English
+STU_0158,Arts
+STU_0159,Political Science
+STU_0160,Psychology
+STU_0161,Computer Science
+STU_0162,Psychology
+STU_0163,Chemistry
+STU_0164,Nursing
+STU_0165,Computer Science
+STU_0166,Nursing
+STU_0167,History
+STU_0168,English
+STU_0169,Political Science
+STU_0170,Mathematics
+STU_0171,Computer Science
+STU_0172,Nursing
+STU_0173,Psychology
+STU_0174,Psychology
+STU_0175,Nursing
+STU_0176,Computer Science
+STU_0177,English
+STU_0178,Computer Science
+STU_0179,English
+STU_0180,Mathematics
+STU_0181,Biology
+STU_0182,Biology
+STU_0183,Nursing
+STU_0184,Nursing
+STU_0185,Computer Science
+STU_0186,Computer Science
+STU_0187,Political Science
+STU_0188,History
+STU_0189,Chemistry
+STU_0190,History
+STU_0191,Nursing
+STU_0192,Business
+STU_0193,Economics
+STU_0194,Computer Science
+STU_0195,Arts
+STU_0196,Political Science
+STU_0197,Biology
+STU_0198,English
+STU_0199,Computer Science
+STU_0200,Economics
+STU_0201,Mathematics
+STU_0202,Chemistry
+STU_0203,Economics
+STU_0204,Economics
+STU_0205,English
+STU_0206,Political Science
+STU_0207,Economics
+STU_0208,Chemistry
+STU_0209,Economics
+STU_0210,Nursing
+STU_0211,Business
+STU_0212,History
+STU_0213,Psychology
+STU_0214,Economics
+STU_0215,Political Science
+STU_0216,Economics
+STU_0217,Computer Science
+STU_0218,Chemistry
+STU_0219,Business
+STU_0220,History
+STU_0221,Arts
+STU_0222,Political Science
+STU_0223,Biology
+STU_0224,Business
+STU_0225,Business
+STU_0226,Computer Science
+STU_0227,Psychology
+STU_0228,Chemistry
+STU_0229,Nursing
+STU_0230,Computer Science
+STU_0231,Computer Science
+STU_0232,Arts
+STU_0233,Biology
+STU_0234,Political Science
+STU_0235,Psychology
+STU_0236,Political Science
+STU_0237,History
+STU_0238,Mathematics
+STU_0239,Chemistry
+STU_0240,Psychology
+STU_0241,History
+STU_0242,Business
+STU_0243,Nursing
+STU_0244,History
+STU_0245,Computer Science
+STU_0246,Chemistry
+STU_0247,Nursing
+STU_0248,Mathematics
+STU_0249,Biology
+STU_0250,Biology
+STU_0251,Nursing
+STU_0252,Business
+STU_0253,Political Science
+STU_0254,Nursing
+STU_0255,Mathematics
+STU_0256,Political Science
+STU_0257,Mathematics
+STU_0258,Chemistry
+STU_0259,Business
+STU_0260,Economics
+STU_0261,Mathematics
+STU_0262,Computer Science
+STU_0263,Mathematics
+STU_0264,English
+STU_0265,English
+STU_0266,Computer Science
+STU_0267,Chemistry
+STU_0268,Economics
+STU_0269,History
+STU_0270,Psychology
+STU_0271,Biology
+STU_0272,Business
+STU_0273,Chemistry
+STU_0274,Nursing
+STU_0275,Mathematics
+STU_0276,Business
+STU_0277,Biology
+STU_0278,Mathematics
+STU_0279,Nursing
+STU_0280,Computer Science
+STU_0281,Nursing
+STU_0282,Economics
+STU_0283,Psychology
+STU_0284,Chemistry
+STU_0285,Economics
+STU_0286,Business
+STU_0287,Psychology
+STU_0288,Nursing
+STU_0289,Mathematics
+STU_0290,English
+STU_0291,Arts
+STU_0292,Economics
+STU_0293,Nursing
+STU_0294,Economics
+STU_0295,Chemistry
+STU_0296,Economics
+STU_0297,Biology
+STU_0298,Nursing
+STU_0299,English
+STU_0300,Economics
+STU_0301,Economics
+STU_0302,History
+STU_0303,Business
+STU_0304,Chemistry
+STU_0305,Nursing
+STU_0306,Computer Science
+STU_0307,Mathematics
+STU_0308,Mathematics
+STU_0309,Psychology
+STU_0310,Computer Science
+STU_0311,Mathematics
+STU_0312,Mathematics
+STU_0313,Chemistry
+STU_0314,Political Science
+STU_0315,Arts
+STU_0316,Arts
+STU_0317,Economics
+STU_0318,English
+STU_0319,Political Science
+STU_0320,Chemistry
+STU_0321,Nursing
+STU_0322,Business
+STU_0323,Biology
+STU_0324,Political Science
+STU_0325,Economics
+STU_0326,Chemistry
+STU_0327,Economics
+STU_0328,Business
+STU_0329,English
+STU_0330,Mathematics
+STU_0331,Political Science
+STU_0332,Computer Science
+STU_0333,Biology
+STU_0334,Mathematics
+STU_0335,Business
+STU_0336,Political Science
+STU_0337,Political Science
+STU_0338,History
+STU_0339,Economics
+STU_0340,Business
+STU_0341,Arts
+STU_0342,Nursing
+STU_0343,Chemistry
+STU_0344,History
+STU_0345,History
+STU_0346,Nursing
+STU_0347,Business
+STU_0348,Biology
+STU_0349,Mathematics
+STU_0350,Arts
+STU_0351,Business
+STU_0352,Mathematics
+STU_0353,English
+STU_0354,Computer Science
+STU_0355,Computer Science
+STU_0356,Political Science
+STU_0357,Arts
+STU_0358,History
+STU_0359,Chemistry
+STU_0360,Biology
+STU_0361,Nursing
+STU_0362,Political Science
+STU_0363,History
+STU_0364,Business
+STU_0365,Mathematics
+STU_0366,Psychology
+STU_0367,Political Science
+STU_0368,Psychology
+STU_0369,Economics
+STU_0370,Nursing
+STU_0371,Psychology
+STU_0372,History
+STU_0373,Economics
+STU_0374,Economics
+STU_0375,History
+STU_0376,Arts
+STU_0377,Chemistry
+STU_0378,Economics
+STU_0379,Chemistry
+STU_0380,History
+STU_0381,Arts
+STU_0382,Chemistry
+STU_0383,History
+STU_0384,Political Science
+STU_0385,Economics
+STU_0386,Biology
+STU_0387,Computer Science
+STU_0388,English
+STU_0389,Economics
+STU_0390,Psychology
+STU_0391,Biology
+STU_0392,Arts
+STU_0393,Nursing
+STU_0394,Computer Science
+STU_0395,Biology
+STU_0396,Psychology
+STU_0397,Political Science
+STU_0398,Psychology
+STU_0399,Business
+STU_0400,Psychology
+STU_0401,English
+STU_0402,Nursing
+STU_0403,Business
+STU_0404,Biology
+STU_0405,Biology
+STU_0406,Arts
+STU_0407,Nursing
+STU_0408,English
+STU_0409,Computer Science
+STU_0410,Chemistry
+STU_0411,Computer Science
+STU_0412,Biology
+STU_0413,Biology
+STU_0414,Biology
+STU_0415,Arts
+STU_0416,Business
+STU_0417,Biology
+STU_0418,Nursing
+STU_0419,English
+STU_0420,Mathematics
+STU_0421,Business
+STU_0422,History
+STU_0423,Mathematics
+STU_0424,Mathematics
+STU_0425,Computer Science
+STU_0426,Nursing
+STU_0427,History
+STU_0428,Political Science
+STU_0429,History
+STU_0430,Economics
+STU_0431,Biology
+STU_0432,Nursing
+STU_0433,English
+STU_0434,Nursing
+STU_0435,Mathematics
+STU_0436,Mathematics
+STU_0437,History
+STU_0438,Chemistry
+STU_0439,Economics
+STU_0440,Computer Science
+STU_0441,Business
+STU_0442,Psychology
+STU_0443,Arts
+STU_0444,Political Science
+STU_0445,Computer Science
+STU_0446,Biology
+STU_0447,Chemistry
+STU_0448,Chemistry
+STU_0449,Chemistry
+STU_0450,Economics
+STU_0451,Chemistry
+STU_0452,Political Science
+STU_0453,Psychology
+STU_0454,Chemistry
+STU_0455,Computer Science
+STU_0456,Economics
+STU_0457,Psychology
+STU_0458,Economics
+STU_0459,Economics
+STU_0460,Psychology
+STU_0461,History
+STU_0462,Computer Science
+STU_0463,Political Science
+STU_0464,Biology
+STU_0465,Economics
+STU_0466,Biology
+STU_0467,English
+STU_0468,Biology
+STU_0469,English
+STU_0470,Mathematics
+STU_0471,Psychology
+STU_0472,Economics
+STU_0473,Arts
+STU_0474,Chemistry
+STU_0475,History
+STU_0476,Economics
+STU_0477,Psychology
+STU_0478,Psychology
+STU_0479,Psychology
+STU_0480,Nursing
+STU_0481,Economics
+STU_0482,Chemistry
+STU_0483,Chemistry
+STU_0484,Arts
+STU_0485,Computer Science
+STU_0486,Chemistry
+STU_0487,English
+STU_0488,English
+STU_0489,Economics
+STU_0490,Political Science
+STU_0491,Nursing
+STU_0492,Mathematics
+STU_0493,Mathematics
+STU_0494,Chemistry
+STU_0495,Nursing
+STU_0496,Psychology
+STU_0497,Computer Science
+STU_0498,Arts
+STU_0499,Computer Science
+STU_0500,Business
